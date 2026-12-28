@@ -1,7 +1,9 @@
 # 5. Spike results
 
-Option A works on PHPStan 2.4.1, narrowing included. For Option B, the method
-lookup works, but FluentAnalysis doesn't install here. The runs are below.
+With hand-written mixins and a hand-written stub, Option A passes on PHPStan
+2.4.1, narrowing included. The installer and the mixin generation for plugins
+don't exist yet, so nothing tested them. For Option B, the method lookup works,
+but FluentAnalysis doesn't install here. The runs are below.
 
 Environment: this worktree, PHPStan 2.4.1, level 8, `respect/fluent` 3.0.0.
 
@@ -26,7 +28,9 @@ final class Something extends Simple
 }
 ```
 
-Every run analysed this usage file:
+The PHPStan runs (1 to 6) analysed this usage file. `another()` exists only in
+the mixins, not as a validator class. The outputs below shorten class names and
+leave out file paths and error identifiers:
 
 ```php
 v::something()->assert($x);  assertType('string', $x);   // line 8-9
@@ -36,6 +40,9 @@ v::something('wrong');                                    // line 18, must fail
 v::nope();                                                // line 19, must fail
 v::intType()->with(new Something())->assert($x);          // line 23
 assertType('int', $x);                                    // line 24
+v::another()->something()->intType()->notSomething()->assert($x); // line 28
+v::key('a', v::something())->assert($x);                  // line 29
+v::nullOrIntType()->another()->check($x);                 // line 30
 ```
 
 ## Runtime
@@ -70,6 +77,9 @@ The doc example should do the same.
 18: Call to an undefined static method ValidatorBuilder::something()
 19: Call to an undefined static method ValidatorBuilder::nope()
 24: Expected type int, actual: mixed
+28: Call to an undefined static method ValidatorBuilder::another()
+29: Call to an undefined static method ValidatorBuilder::something()
+30: Call to an undefined method Chain<int|null>::another()
 ```
 
 Line 24 is `with()` losing the narrowed type. It has nothing to do with plugins.
@@ -94,7 +104,7 @@ Class Respect\Validation\ValidatorBuilder declared multiple times
 Class Respect\Validation\Mixins\Chain declared multiple times
 ```
 
-One stub per plugin doesn't work.
+Stubs from several plugins can't be combined.
 
 ## Run 4: mixin interfaces declared only in the stub
 
@@ -108,6 +118,7 @@ Usage passes, but PHPStan reports the stub itself:
 ```
 PHPDoc tag @mixin contains unknown class Acme\Mixins\Builder
 PHPDoc tag @mixin contains unknown class Respect\Validation\Mixins\Builder
+PHPDoc tag @mixin contains unknown class Acme\Mixins\Chain
 ```
 
 Empty `interface X {}` shells in the stub fixed it.
@@ -120,10 +131,20 @@ The extension declared `something`, `notSomething` and `another` on
 ```
 8:  Static call to instance method ValidatorBuilder::something()
 13: Method ValidatorBuilder::something() invoked with 1 parameter, 0 required
+17: Static call to instance method ValidatorBuilder::notSomething()
+18: Call to method ValidatorBuilder::something() on a separate line has no effect
+18: Method ValidatorBuilder::something() invoked with 1 parameter, 0 required
+18: Static call to instance method ValidatorBuilder::something()
 19: Call to an undefined static method ValidatorBuilder::nope()
+24: Expected type int, actual: mixed
+28: Static call to instance method ValidatorBuilder::another()
+29: Call to method Chain<array|ArrayAccess>::assert() with string will always evaluate to false
+29: Static call to instance method ValidatorBuilder::something()
+30: Call to method Chain<string>::check() with *NEVER* will always evaluate to true
 ```
 
-The errors come from the crude spike, not from the approach. What matters is
+Line 19 should fail, and line 24 is the `with()` loss again. The other errors
+come from the crude spike, not from the approach. What matters is
 that PHPStan found the methods on `ValidatorBuilder` and, on line 13, on
 `Chain<int>` through its `@mixin ValidatorBuilder`.
 

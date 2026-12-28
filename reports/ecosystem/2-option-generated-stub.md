@@ -122,8 +122,9 @@ The spike found three rules the hard way:
   change.
 - The mixins can go stale. A plugin can release a validator without generating
   its mixins again, and only plugin CI catches that.
-- The stub is only for PHPStan. PhpStorm won't connect `v::` to the plugin
-  interfaces from it. IDEs matter less to me now, so this may be fine.
+- The stub is written for PHPStan. I don't expect PhpStorm to connect `v::` to
+  the plugin interfaces from it, but nobody tested that. IDEs matter less to me
+  now, so this may be fine.
 - It needs the Composer plugin from report 1.
 
 ## Variant: the installer generates everything
@@ -137,8 +138,8 @@ nothing else.
   project that uses this. Code generation runs inside `composer install`. And
   if reflection fails in one plugin, the install breaks.
 
-I'd start with plugin-shipped mixins. If authors find the generation step too
-much, then we move to this.
+I'd start with plugin-shipped mixins, and only move to this if authors find the
+generation step too much.
 
 ## Work to do
 

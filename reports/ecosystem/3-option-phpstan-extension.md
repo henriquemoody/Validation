@@ -6,8 +6,8 @@ We generate nothing. A PHPStan extension tells PHPStan at analysis time which
 methods `ValidatorBuilder` has. It scans the registered namespaces and reads
 constructor signatures and `#[Assurance]` attributes.
 
-I like where this ends up, but not as the first step. It can't be installed here
-today.
+This is the nicer end state, but I wouldn't start with it, because it has the
+most upstream work.
 
 The Respect organisation already has this extension:
 [Respect/FluentAnalysis](https://github.com/Respect/FluentAnalysis). Its README
@@ -79,7 +79,8 @@ namespaces to the extension. The bridge is the better choice.
 - Method signatures live in memory, not in files. An agent can only learn them
   by running PHPStan or reading the validator class.
 - Discovery uses PSR-4 prefixes from the Composer class loader and a flat
-  `glob('*.php')`. It doesn't find classmap autoloading or sub-namespaces.
+  `glob('*.php')`. It doesn't find classes
+  that are only in a classmap, or in sub-namespaces.
 - Analysis reflects every plugin class at boot.
 
 ## Work to do
@@ -95,6 +96,6 @@ namespaces to the extension. The bridge is the better choice.
 
 ## When to pick this
 
-Pick it when the Fluent packages are aligned again and we want core and plugins
+Pick it when the Fluent packages work together again and we want core and plugins
 on one mechanism with no generated code. Not as the first step: it has the most
 upstream work before a plugin author gets anything from it.

@@ -23,7 +23,7 @@ generated stub. The reasons are below, and the details are in the reports:
   The spike ran this.
 - **Runtime is not automatic.** Each app has to list each plugin namespace in
   the container. Nothing finds the installed packages.
-- **PHPStan knows only the 160 core validators.** It learns them from the
+- **PHPStan knows only the 159 core validators.** It learns them from the
   generated `src/Mixins/*` interfaces, through `@mixin Builder` on
   `ValidatorBuilder`. A plugin validator gives
   `Call to an undefined static method ValidatorBuilder::something()`.
@@ -42,9 +42,9 @@ generated stub. The reasons are below, and the details are in the reports:
 | Type narrowing on `assert()` | Yes, same as core (verified) | Needs extra work for `Chain<TSure>` | Lost after `with()` (verified) |
 | Prefixes (`notX`, `nullOrX`) typed | Yes, if the plugin generates them | Yes, computed | No prefixes |
 | Works today, without upstream changes | Yes | No: `fluent-analysis` requires `respect/fluent ^2.0`, this repo is on `^3.0` | Yes |
-| Generated files | A ~20 line stub per project, mixins per plugin | None | None |
+| Generated files | One small stub per project, mixins per plugin | None | None |
 | Works with many plugins together | Yes, through one central stub | Yes, neon lists merge | Yes |
-| Psalm | Probably (it supports stubs), not tested | No | Yes |
+| Psalm | Probably (it supports stubs), not tested | No | Should work (plain method calls), not tested |
 | New code to maintain | Small Composer plugin + FluentGen support for plugin namespaces | Changes in FluentAnalysis + a bridge package | A doc page, one line in the mixin generator |
 
 ## Recommendation
@@ -54,18 +54,21 @@ generated stub. The reasons are below, and the details are in the reports:
    both read it, so plugin authors don't depend on which one we pick. Report 1
    has the details.
 2. **Start with Option A.** It's the only one the spike got fully working
-   today, narrowing included, with no change to this repository. The moving
-   part is small: one stub with a `@mixin` line per plugin.
+   today on the PHPStan side, narrowing included, with no change to this
+   repository. Finding plugins automatically at runtime does need a small change
+   in `ContainerRegistry`. The moving part is small: one stub with a `@mixin`
+   line per plugin.
 3. **Do the cheap part of Option C anyway.** Document `->with(new X())` as the
    path that needs no tooling. Then make `with()` keep `Chain<TSure>`, so it
    stops dropping the narrowed type.
-4. **Keep Option B as the later upgrade.** It's a nicer place to end up,
+4. **Keep Option B as the later upgrade.** It's the nicer end state,
    because nothing is generated. But two things block it: FluentAnalysis
    doesn't support Fluent 3, and `ValidatorBuilder` is not a `FluentBuilder`.
 
-The real question comes before any of this: can a discovered plugin shadow a
-core validator? Today the first namespace wins, so a plugin with an `Email`
-class would silently replace `v::email()`. See report 1.
+We have to decide one thing before any of this: should a discovered plugin be
+allowed to shadow a core validator? Today the first namespace wins. If plugins
+go first, a plugin with an `Email` class silently replaces `v::email()`. See
+report 1.
 
 ## Not verified
 

@@ -16,8 +16,8 @@ v::key('document', new Cnpj());
 `ValidatorBuilder::with()` and `init()` already exist. PHPStan is happy today,
 because every call is a real method and a real constructor.
 
-I'd document this as the fallback whatever else we pick. It's not enough on its
-own, because it's not `v::cnpj()`.
+I'd document this as the fallback whatever else we pick. It only makes sense as
+the whole answer if we decide the ecosystem isn't worth a Composer plugin.
 
 ## What the spike verified
 
@@ -35,7 +35,8 @@ so the `Chain<int>` is lost.
 - There is no namespace lookup, so plugins can't shadow core or collide with
   each other.
 - PHPStan checks the constructor arguments, and any IDE completes them.
-- It works the same in Psalm.
+- It should work the same in Psalm, because these are plain method calls. Not
+  tested.
 - We have nothing to maintain.
 
 ## Bad
@@ -61,6 +62,6 @@ so the `Chain<int>` is lost.
 
 ## When to pick this
 
-As the documented fallback, always. If we decide the ecosystem is not worth a
-Composer plugin, then as the only answer. It doesn't get us to "install a
+Always, as the documented fallback. As the only answer, if we decide the
+ecosystem isn't worth a Composer plugin. It doesn't get us to "install a
 package and `v::cnpj()` works".

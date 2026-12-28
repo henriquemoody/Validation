@@ -73,7 +73,8 @@ PHPStan stub for Option A.
 `Composer\InstalledVersions::getInstalledPackagesByType('respect-validation-extension')`
 gives the package names, and `getInstallPath()` says where they are. But
 Composer's `installed.php` doesn't carry `extra`, so the namespaces have to come
-from a file in the package. Either that's its `composer.json`, or a conventional
+from somewhere else. That can be `vendor/composer/installed.json`, which does
+carry `extra`, the package's own `composer.json`, or a conventional
 `respect-validation.php` that returns an array.
 
 - Good: no plugin, no trust prompt.
@@ -102,9 +103,9 @@ discovered config.**
 
 1. **Shadowing.** `NamespaceLookup` returns the first namespace that has the
    class. If discovered namespaces go first, a plugin can replace `v::email()`
-   and the app won't know. I'd put core first, then plugins. The installer
-   fails or warns when two packages declare the same short class name. Apps
-   that really want to override use explicit config.
+   and the app won't know. I'd put core first, then plugins, and I'd make
+   the installer fail or warn when two packages declare the same short class
+   name. Apps that really want to override would use explicit config.
 2. **Plugin prefixes.** `notX` and friends work for plugin validators (the spike
    ran it). But the prefix list comes from the generated
    `PrefixConstants::COMPOSABLE`, so a plugin can't add a new prefix such as
